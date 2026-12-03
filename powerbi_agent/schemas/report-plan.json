@@ -216,6 +216,10 @@
                 },
                 "navigator": {
                   "$ref": "#/$defs/navigator"
+                },
+                "narrative": {
+                  "type": "boolean",
+                  "description": "Marks a visual bound to a DAX narrative measure that carries written diagnostic or prescriptive text."
                 }
               }
             }

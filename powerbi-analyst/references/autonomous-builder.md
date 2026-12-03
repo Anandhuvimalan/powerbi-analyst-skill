@@ -23,7 +23,9 @@ mode but does not install the executor. Run `powerbi-agent doctor` to discover i
    The executor validates plans, stages files, validates report definitions,
    checkpoints the target and publishes only after validation.
    Also author `analysis_brief` using
-   `project-design.md`. Agent mode is the default. An explicit `--bootstrap` build is
+   `project-design.md`, including the four-stage `analytics` block from
+   `analytics-stages.md`. The build writes it as `analysis-report.md` in the run
+   directory. Agent mode is the default. An explicit `--bootstrap` build is
    only a technical example; do not present it as the host agent's design work.
 4. Prefer `modeling.mode: "mcp"` when Microsoft's Modeling MCP is installed.
    It loads the staged model, creates measures through MCP and exports canonical

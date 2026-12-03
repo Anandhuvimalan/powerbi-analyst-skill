@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .adapters import DesktopBridgeAdapter, ModelingMCPAdapter, ReportAuthoringAdapter
 from .analysis import discover
-from .agent_workflow import require_agent_inputs, validate_brief
+from .agent_workflow import analysis_report, require_agent_inputs, validate_brief
 from .core import BuildError, ProjectState, read_json, within, write_json
 from .model import TmdlWriter, dq
 from .planning import plan_model
@@ -130,6 +130,10 @@ def build(request: dict, base=Path.cwd(), *, model_adapter=None, report_adapter=
                 state.validation_results.append(result)
                 enforce(result)
                 write_json(tx.run / "analysis-brief.json", state.analysis_brief)
+                narrative = analysis_report(state.analysis_brief)
+                if narrative:
+                    (tx.run / "analysis-report.md").write_text(narrative, encoding="utf-8")
+                    state.log("ANALYSIS", f"Wrote descriptive, diagnostic, predictive and prescriptive narrative to {tx.run / 'analysis-report.md'}")
             state.save(tx.run / "state.json")
             write_json(tx.run / "model-plan.json", state.model_plan)
             write_json(tx.run / "report-plan.json", state.report_plan)

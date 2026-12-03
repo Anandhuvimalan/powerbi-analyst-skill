@@ -52,6 +52,8 @@ artifacts below are for the agent and for debugging.
 Use `run plan` to profile data and obtain executable connector/model scaffolding.
 Read the profiles and original reference guides, then author the analysis brief,
 model plan and report plan. Obtain the complete schemas with `agent.py schemas`.
+The brief's `analytics` block holds the descriptive, diagnostic, predictive and
+prescriptive stages; each brief page lists the `stages` it serves.
 
 An agent-authored request looks like:
 

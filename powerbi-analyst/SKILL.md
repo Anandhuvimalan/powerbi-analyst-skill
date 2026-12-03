@@ -36,6 +36,30 @@ The release ZIP includes the executor; a skill-only installation fetches the
 versioned repository using Git. Resolve paths dynamically; never use the author's
 machine paths. Existing environments may use `powerbi-agent` directly.
 
+## Analyze in four stages
+
+Every analysis runs through four stages, in order, on the actual data. Follow
+[the analytics-stage guide](references/analytics-stages.md):
+
+1. **Descriptive: what happened.** Headline metrics with scope and comparison,
+   trends, composition, concentration and distributions.
+2. **Diagnostic: why it happened.** Decompose changes, compare segments, drill
+   to the specific cause, check anomalies and rule out data-quality artifacts.
+   Write each finding as **text**: what moved, by how much, where it is
+   concentrated, the comparison basis, confidence and caveats.
+3. **Predictive: what is likely to happen.** Forecast only when the date history
+   supports it; give the method, horizon, a range and assumptions. Otherwise
+   state why no forecast is supportable and what data would enable one.
+4. **Prescriptive: what to do.** Write prioritized, specific recommendations.
+   Each one cites the diagnostic findings it rests on and gives the expected
+   impact, the KPI to monitor, an owner where known, and its risks.
+
+Record all four in `analysis_brief.analytics`. Map each report page to the stages
+it serves. Pages for the diagnostic or prescriptive stage carry the written
+findings and recommendations in a narrative textbox, or in a visual bound to a
+DAX narrative measure and marked `narrative: true`. State association, not
+causation, unless the data proves cause. Never invent targets, costs or effects.
+
 ## Design from evidence
 
 Read generated profiles and inspect source records/aggregates when necessary.
@@ -46,6 +70,8 @@ template. Never request `--bootstrap` for a user's analytical deliverable.
 Read [analysis and design decisions](references/project-design.md), then use the
 original references where needed:
 
+- [Four-stage analytics](references/analytics-stages.md): **required for every
+  analysis**: descriptive, diagnostic, predictive and prescriptive stages.
 - [Data study](references/data-study.md): grain, meaning, nulls and quality.
 - [Power Query](references/power-query.md): justified preparation and folding.
 - [Relationships](references/tmdl-relationships.md): keys, cardinality and filters.
@@ -96,8 +122,9 @@ python <skill>/scripts/agent.py run build <request.json>
 ```
 
 Agent mode is the default and rejects missing analysis and marked bootstrap plans. It
-checks that findings reference real source fields and every report page has a
-decision. This traceability does not prove the analysis is correct: assess it.
+checks that findings reference real source fields, every report page has a
+decision, all four analytics stages are covered, recommendations cite real
+diagnostic findings, and diagnostic/prescriptive pages carry written narrative. This traceability does not prove the analysis is correct: assess it.
 
 Prefer Microsoft Modeling MCP plus TMDL for semantic authoring and validated PBIR
 for reports. File execution is available when MCP is absent. Do not edit binary
@@ -120,6 +147,9 @@ unattended process needs `qa.reviewer_command`. Never invent screenshots or scor
 ## Deliver the project
 
 Return the saved PBIP location, its business questions and actual validation
-results. Separate file/model parsing, live calculations and visual review. State
+results. Include the four-stage analysis in the answer: a short descriptive
+summary, the diagnostic findings as written detail, the forecast or the reason
+there is none, and the prioritized prescriptive recommendations. The executor
+also writes them to `analysis-report.md` in the run directory. Separate file/model parsing, live calculations and visual review. State
 remaining limitations precisely. An unavailable runtime is a verification gap,
 not a reason to discard completed project files.

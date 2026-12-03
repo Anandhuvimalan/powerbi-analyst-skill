@@ -53,7 +53,10 @@ Microsoft preview version. Only adapters know current tool names and payloads.
 
 The installable skill uses `agent_mode:true`, which requires authored model/report
 plans and an analysis brief (or a configured reasoning provider returning all
-three). The brief is validated against source profiles and report page IDs.
+three). The brief is validated against source profiles and report page IDs, and
+its four-stage `analytics` block (descriptive, diagnostic, predictive,
+prescriptive) is checked for evidence, finding-to-recommendation links, stage
+coverage and on-page narrative, then rendered to `analysis-report.md`.
 Traceability and duplicate checks cannot guarantee originality; the host performs
 the analytical and visual review. The legacy direct CLI bootstrap remains
 available for connectivity testing and explicit simple builds.

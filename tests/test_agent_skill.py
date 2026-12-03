@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 import pytest
 
-from powerbi_agent.agent_workflow import validate_brief
+from powerbi_agent.agent_workflow import analysis_report, validate_brief
 from powerbi_agent.core import BuildError, identity, read_json
 from powerbi_agent.orchestrator import build, analyze_request
 from powerbi_agent.planning import plan_model
@@ -19,11 +19,33 @@ class OfflineCLI:
         return {"check": "microsoft_report_cli", "status": "unavailable"}
 
 
+NARRATIVE = "South margin trails North by 12 pt because cost is a larger share of revenue; review South pricing first."
+
+
+def analytics(table="Sales"):
+    return {
+        "descriptive": {"summary": "Revenue totals 300 across two regions; North carries the larger order count.",
+            "metrics": [{"name": "Total Revenue", "value": 300, "scope": "All orders", "comparison": "South 200 vs North 100",
+                "evidence": [{"table": table, "column": "Revenue"}]}]},
+        "diagnostic": [{"id": "D1", "question": "Why is South margin lower?",
+            "detail": "South margin is 55% against 40% in North; cost per order is higher in South while volume is similar.",
+            "drivers": ["Higher cost share in South"], "method": "Segment comparison of margin by region",
+            "evidence": [{"table": table, "column": "Cost"}, {"table": table, "column": "Region"}], "confidence": "low",
+            "caveats": ["Only three orders are available"]}],
+        "predictive": {"status": "not_supported", "reason": "Three orders over two years cannot support a trend or seasonal estimate.",
+            "data_needed": "At least 24 months of order history"},
+        "prescriptive": [{"action": "Review South cost and pricing before expanding volume", "rationale": "D1 shows cost absorbs a larger share of South revenue.",
+            "based_on": ["D1"], "expected_impact": "Margin parity with North if cost share matches", "priority": "high",
+            "owner": "Regional sales manager", "kpi_to_monitor": "Margin %", "confidence": "low", "risks": ["Small sample"]}]}
+
+
 def brief(report, table="Sales"):
     return {"audience": "Regional decision makers", "decisions": ["Prioritize profitable regions"],
         "grain": [{"table": table, "meaning": "One observed order line"}],
         "findings": [{"observation": "Revenue and cost are available at the same grain", "evidence": [{"table": table, "column": "Revenue"}], "implication": "Compare margin as a ratio of totals"}],
-        "pages": [{"page": p["name"], "decision": p["title"], "why_needed": "Support the requested regional decision"} for p in report["pages"]],
+        "analytics": analytics(table),
+        "pages": [{"page": p["name"], "decision": p["title"], "why_needed": "Support the requested regional decision",
+                   "stages": ["descriptive", "diagnostic", "predictive", "prescriptive"] if i == 0 else ["descriptive"]} for i, p in enumerate(report["pages"])],
         "design_rationale": "Emphasize the requested analytical decision with legible comparisons."}
 
 
@@ -36,6 +58,10 @@ def as_authored(report):
         "tokens": {"canvas": "#F4F1EA", "panel": "#FFFFFF", "ink": "#182B3A", "muted": "#526572", "accent": "#8A4B2A"},
         "typography": {"heading": "Segoe UI Semibold", "body": "Segoe UI"}, "grid": {"margin": 24, "gutter": 16, "columns": 12},
         "filter_strategy": "One region dropdown in the header; the page answers one regional question."}
+    # The first page carries the written diagnostic and prescriptive narrative.
+    for visual in report["pages"][0]["visuals"]:
+        if visual["type"] == "textbox" and visual["title"] == "Context":
+            visual["text"] = NARRATIVE
     return report
 
 
@@ -75,7 +101,7 @@ def test_agent_mode_preserves_distinct_authored_experiences(tmp_path, model, rep
     designs = [
         ("Contribution", 1000, 900, [
             visual("textbox", "Where is revenue concentrated?", 0, 0, 1000, 64,
-                   text="Where is revenue concentrated?", text_style={"fontFamily": "Georgia", "fontSize": "26pt", "color": "#182B3A"}),
+                   text=NARRATIVE, text_style={"fontFamily": "Georgia", "fontSize": "26pt", "color": "#182B3A"}),
             visual("clusteredBarChart", "Regional contribution", 0, 88, 716, 548,
                    roles={"Category": [region], "Y": [revenue]}, sort=revenue, descending=True),
             visual("cardVisual", "Revenue", 744, 88, 256, 180, roles={"Data": [revenue]}, style={"card_outline": False}),
@@ -86,7 +112,7 @@ def test_agent_mode_preserves_distinct_authored_experiences(tmp_path, model, rep
             visual("slicer", "Focus region", 0, 0, 240, 810, roles={"Values": [region]},
                    objects={"data": [{"properties": {"mode": literal("Basic")}}]}),
             visual("textbox", "Review regional margins", 272, 0, 1168, 72,
-                   text="Review regional margins", text_style={"fontFamily": "Segoe UI", "fontSize": "22pt", "color": "#182B3A"}),
+                   text=NARRATIVE, text_style={"fontFamily": "Segoe UI", "fontSize": "22pt", "color": "#182B3A"}),
             visual("tableEx", "Lowest margins first", 272, 100, 1168, 710,
                    roles={"Values": [region, margin, revenue]}, sort=margin)])]
     authored = []
@@ -104,6 +130,8 @@ def test_agent_mode_preserves_distinct_authored_experiences(tmp_path, model, rep
         assert sorted((v["position"]["x"], v["position"]["y"], v["position"]["width"], v["position"]["height"]) for v in visuals) == sorted(
             (v["position"]["x"], v["position"]["y"], v["position"]["width"], v["position"]["height"]) for v in elements)
         authored.append([v["visual"]["visualType"] for v in visuals])
+        reports = list(tmp_path.rglob("analysis-report.md"))
+        assert reports and "## 2. Diagnostic: why it happened" in reports[-1].read_text(encoding="utf-8")
     assert authored[0] != authored[1]
 
 
@@ -159,3 +187,58 @@ def test_multi_visual_page_without_panels_or_cards_fails(report, sales):
     page["visuals"].insert(0, {"type": "shape", "title": "Content panel", "question": "Group the analysis", "layer": "background",
         "style": {"fill": "#FFFFFF", "outline": False}, "position": {"x": 16, "y": 150, "width": 1248, "height": 550}})
     assert validate_brief(brief(plan), [sales.profile], plan)["status"] == "passed"
+
+
+def test_four_stage_analytics_are_required_and_linked(report, sales):
+    plan = as_authored(deepcopy(report))
+    good = brief(plan)
+    assert validate_brief(good, [sales.profile], plan)["status"] == "passed"
+
+    missing = deepcopy(good)
+    missing.pop("analytics")
+    assert validate_brief(missing, [sales.profile], plan)["status"] == "failed"
+
+    unlinked = deepcopy(good)
+    unlinked["analytics"]["prescriptive"][0]["based_on"] = ["D9"]
+    assert any("unknown diagnostic finding D9" in e for e in validate_brief(unlinked, [sales.profile], plan)["errors"])
+
+    no_forecast = deepcopy(good)
+    no_forecast["analytics"]["prescriptive"][0]["based_on"] = ["predictive"]
+    assert any("not_supported" in e for e in validate_brief(no_forecast, [sales.profile], plan)["errors"])
+
+    invented = deepcopy(good)
+    invented["analytics"]["diagnostic"][0]["evidence"] = [{"table": "Sales", "column": "Target"}]
+    assert any("Sales.Target" in e for e in validate_brief(invented, [sales.profile], plan)["errors"])
+
+    uncovered = deepcopy(good)
+    for page in uncovered["pages"]:
+        page["stages"] = ["descriptive"]
+    assert any("diagnostic, predictive, prescriptive" in e for e in validate_brief(uncovered, [sales.profile], plan)["errors"])
+
+    forecast = deepcopy(good)
+    forecast["analytics"]["predictive"] = {"status": "forecast", "method": "Exponential smoothing"}
+    assert validate_brief(forecast, [sales.profile], plan)["status"] == "failed"
+
+
+def test_diagnostic_and_prescriptive_pages_need_written_narrative(report, sales):
+    plan = as_authored(deepcopy(report))
+    for visual in plan["pages"][0]["visuals"]:
+        if visual["type"] == "textbox":
+            visual["text"] = "Regional margin"
+    errors = validate_brief(brief(plan), [sales.profile], plan)["errors"]
+    assert any("no written narrative" in e for e in errors)
+    card = next(v for v in plan["pages"][0]["visuals"] if v["type"] not in {"textbox", "shape", "pageNavigator", "slicer"})
+    card["narrative"] = True
+    assert validate_brief(brief(plan), [sales.profile], plan)["status"] == "passed"
+
+
+def test_analysis_report_renders_all_stages_in_priority_order(report):
+    data = brief(as_authored(deepcopy(report)))
+    data["analytics"]["prescriptive"].insert(0, {"action": "Track cost per order monthly", "rationale": "D1 relies on a small sample of orders.",
+        "based_on": ["D1"], "expected_impact": "Earlier warning of margin erosion", "priority": "low", "kpi_to_monitor": "Cost per order"})
+    text = analysis_report(data)
+    for heading in ("1. Descriptive", "2. Diagnostic", "3. Predictive", "4. Prescriptive"):
+        assert heading in text
+    assert "South margin is 55%" in text and "No forecast is presented" in text
+    assert text.index("Review South cost") < text.index("Track cost per order")
+    assert analysis_report({"audience": "x"}) is None

@@ -81,7 +81,7 @@ def main(argv=None):
                 write_json(args.artifacts / "model-plan.json", model)
                 write_json(args.artifacts / "design-context.json", {
                     "business_objective": request["business_goal"], "brand": request.get("brand", {}),
-                    "instruction": "Author analysis-brief.json and report-plan.json from these observations. Review the model scaffold. Every page element and style must be explicit; the renderer adds no header, navigation, KPI row or layout.",
+                    "instruction": "Author analysis-brief.json and report-plan.json from these observations. Analyze the data through the descriptive, diagnostic, predictive and prescriptive stages and record them in analysis_brief.analytics; diagnostic detail and prescriptive recommendations must appear as written text on their pages. Review the model scaffold. Every page element and style must be explicit; the renderer adds no header, navigation, KPI row or layout.",
                     "schemas": {name: json.loads((Path(__file__).parent / "schemas" / (name + ".json")).read_text())
                                 for name in ("report-plan", "analysis-brief")}})
                 if args.bootstrap:

@@ -61,7 +61,13 @@ producing that phase's output.
    answers. Advanced visuals (decomposition tree, waterfall, map, etc.) are
    opt-in, only when they add value.
 
-6. **Governance + validate** → `references/governance.md`
+6. **Analyze in four stages** → `references/analytics-stages.md`
+   Descriptive (what happened), diagnostic (why: written detail with evidence),
+   predictive (forecast with method, horizon and range, or why none is
+   supportable) and prescriptive (prioritized written recommendations, each
+   citing the diagnostic findings it rests on).
+
+7. **Governance + validate** → `references/governance.md`
    Right-size governance notes and run the final validation checklist.
 
 ## Output structure
@@ -71,8 +77,10 @@ producing that phase's output.
 3. `relationships.tmdl.md`
 4. `measures.tmdl.md`
 5. Visualization Blueprint (step-by-step, actionable)
-6. Data Quality & Governance Notes (only what is relevant)
-7. Assumptions & Data Study Justifications — explain WHY each choice was made,
+6. Four-Stage Analysis: descriptive summary, diagnostic findings as text,
+   predictive outlook, prescriptive recommendations as text
+7. Data Quality & Governance Notes (only what is relevant)
+8. Assumptions & Data Study Justifications — explain WHY each choice was made,
    **and** why available techniques were deliberately skipped
 
 ## Hard output rules (always apply — these govern HOW code is written, never WHICH transformations you choose)
@@ -107,3 +115,5 @@ Confirm before delivering:
 - Full source paths present in all M files.
 - All M/TMDL `.md` files are paste-ready with ZERO comments.
 - Every visual maps to a stated business question with exact field placements.
+- All four analytics stages are present; diagnostic findings and prescriptive
+  recommendations are written out as text and linked to each other.

@@ -19,6 +19,10 @@ or invent targets, costs, exits, conversion stages or retention windows.
 
 ## Build a story specific to these requirements
 
+The story follows the four analytics stages: what happened, why, what is likely
+next and what to do. Plan pages so all four are covered. A compact report can
+combine stages on one page; a larger one can give each stage its own page.
+
 Create page architecture from the questions. There is no required overview page,
 page count, KPI row or default trio of trend/bar/table. Reuse trustworthy native
 visual primitives, not a finished dashboard design.
@@ -80,7 +84,15 @@ Write an object containing:
 - `decisions`: actions/questions the report must support.
 - `grain`: every source table's name and the meaning of one row.
 - `findings`: observation, evidence (`table`, `column`), and implication.
-- `pages`: exact report page ID, decision and why the page is needed.
+- `analytics`: the four stages from [analytics-stages.md](analytics-stages.md):
+  `descriptive` (summary and evidenced metrics), `diagnostic` (findings with
+  `id`, question, written `detail`, drivers, method, evidence, confidence),
+  `predictive` (`status: forecast` with method, horizon, outputs, assumptions
+  and evidence, or `status: not_supported` with the reason) and `prescriptive`
+  (actions with rationale, `based_on` finding IDs, expected impact, priority and
+  KPI to monitor).
+- `pages`: exact report page ID, decision, why the page is needed and the
+  `stages` it serves.
 - `design_rationale`: why this story, hierarchy, density and palette fit.
 - `assumptions`: unresolved business rules, if any.
 

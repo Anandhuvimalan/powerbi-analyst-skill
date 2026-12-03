@@ -40,6 +40,24 @@ audience, grain and questions; there is no required page list, KPI row or chart
 trio. Similar needs can justify similar visuals. Originality and analytical
 quality still depend on the host agent's reasoning and review.
 
+## Four-stage analysis
+
+Every analysis moves through four stages:
+
+| Stage | Question | What the agent delivers |
+|---|---|---|
+| Descriptive | What happened? | Headline metrics with scope and comparison, trends, composition |
+| Diagnostic | Why did it happen? | Written findings: drivers, magnitude, where it is concentrated, evidence, confidence and caveats |
+| Predictive | What is likely next? | A forecast with method, horizon, range and assumptions, or the reason none is supportable |
+| Prescriptive | What should we do? | Written, prioritized recommendations, each citing the diagnostic findings, expected impact and the KPI to monitor |
+
+The stages are recorded in `analysis_brief.analytics` and validated: evidence must
+reference real source columns, recommendations must cite existing diagnostic
+findings, report pages must cover all four stages, and diagnostic/prescriptive
+pages must carry written narrative. Each build writes the full narrative to
+`analysis-report.md` in its run directory. See
+[analytics-stages.md](powerbi-analyst/references/analytics-stages.md).
+
 The renderer writes exactly the authored composition, including its headings,
 navigation, visual positions and formatting. It injects no layout or card style.
 The planner receives data and a model scaffold, without a preset report.

@@ -44,6 +44,12 @@ Document, concisely:
 - [ ] All M code `.md` files paste-ready with ZERO comments.
 - [ ] All TMDL `.md` files contain ONLY executable TMDL syntax, ZERO comments.
 - [ ] Every visual maps to a stated business question with exact field placements.
+- [ ] Descriptive, diagnostic, predictive and prescriptive stages are all completed
+      (a predictive stage may state why no forecast is supportable).
+- [ ] Diagnostic findings are written out as text with numbers, evidence,
+      confidence and caveats.
+- [ ] Prescriptive recommendations are written out as text, prioritized, and each
+      cites the diagnostic finding(s) it rests on.
 
 ## Professional standard
 

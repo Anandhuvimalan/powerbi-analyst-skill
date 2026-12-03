@@ -28,6 +28,22 @@ Write each visual as:
 - Formatting: [data labels on/off, conditional formatting rule + colors, sort column + direction, number format e.g. `$#,##0` or `0.0%`]
 - Interaction: [cross-filter / drill / slicer scope]
 
+## Cover the four analytics stages
+
+Plan visuals by stage (see [analytics-stages.md](analytics-stages.md)):
+
+- **Descriptive**: cards with prior-period comparison, trend lines, ranked bars,
+  matrices.
+- **Diagnostic**: decomposition tree, key influencers, a waterfall for a real
+  additive bridge, scatter for co-movement, anomaly detection, drillthrough.
+  Add a **narrative textbox** with the written explanation and its numbers.
+- **Predictive**: line chart with the Analytics-pane forecast and confidence
+  band, trend line, or what-if scenario. If no forecast is supportable, add a
+  short text note saying why.
+- **Prescriptive**: a **narrative textbox** (or DAX narrative card) listing the
+  prioritized recommendations, each with expected impact and the KPI to watch.
+  Add a what-if parameter when the reader should test a recommendation.
+
 ## Page organization (only what the objectives require)
 
 - **Executive summary page** (if leadership is the audience): a small row of the
